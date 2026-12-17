@@ -26,6 +26,13 @@ module.exports = function (eleventyConfig) {
         });
     });
 
+    // Obsidian lets text sit directly under an embed, but in markdown that line becomes part
+    // of the embed's raw HTML block, so its *italics*, **bold** and `code` show as literal
+    // symbols. A blank line after each standalone embed line keeps the next line markdown.
+    eleventyConfig.addPreprocessor("embedSpacing", "md", (data, content) =>
+        content.replace(/^([ \t]*<iframe\b.*<\/iframe>[ \t]*)\r?\n(?=[ \t]*\S)/gm, "$1\n\n"),
+    );
+
     // Open every external (http/https) link in a new tab.
     eleventyConfig.addTransform("externalLinks", function (content) {
         if (!(this.page.outputPath || "").endsWith(".html")) return content;
@@ -39,6 +46,9 @@ module.exports = function (eleventyConfig) {
     });
 
     return {
+        // Markdown pages use no template tags; skipping Liquid keeps code snippets
+        // containing {{ or {% from breaking the build.
+        markdownTemplateEngine: false,
         dir: {
             input: "src",
             output: "public",

@@ -23,6 +23,9 @@ As a C++ Gameplay Engineer Intern, I
 - Co-built an **interior parallax window system** with tech artist, lazy-rendering NPCs into 1000s of windows.
 - **Supported our VFX artists** by implementing VFX and driving feature requests for our procedurally-generated building system.
 ## Parallax Window System
+<iframe width="512" height="288" src="https://www.youtube.com/embed/4-kzG0QIAGk?si=0uK-KNLEHMpBBEDx" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+This is what my window system looks like in the Neighborhoods public game demo!
+
 ### First Iteration
 ![People posing in building windows](media/WindowStateManager_Windows.jpeg)
 *Neighborhoods* has thousands of residents each with a simulated life and an address. I was assigned to render residents when they are in their home.
@@ -45,15 +48,38 @@ Before I could assign poses, I need a set of animations to select from.
 - Added to our `BP Function Library` to make the table globally accessible.
 
 Now when rendering a window, the window manager selects an animation based on the resident's satisfaction, sets the pose to the halfway point of the animation, and then proceeds to take a picture, all in a single tick.
+
 ### Third Iteration
-I have animated the residents within each window by rendering animations into sprite sheets!
+<iframe width="512" height="288" src="https://www.youtube.com/embed/N8lMjrRKpEw?si=zgOjptXEddBlvirN" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+I animated the residents within each window by rendering animations into sprite sheets! This video has the residents animated at a higher frame rate. The video at the top of the page showcases the window system in a public demo build! You may notice the occupants in the first video have a much lower framerate for optimization.
+
+I thought this iteration was going to be pretty easy. I had the pose to picture pipeline setup, all I had to do was take 16 pictures and put them into a sprite atlas. Seems easy enough. I wrote the code for the sprite atlas handling, and a loop that went through all the animations, but when I ran the code, every frame came out identical. I printed the bone transforms so I knew they were changing, however the pictures always stayed the same.
+
+After days of debugging and banging my head against the wall, I found the issue deep in Unreal's Animation System. Specifically `USkinnedMeshComponent::UpdateTransformRevisionNumber`:
+```
+void USkinnedMeshComponent::UpdateBoneTransformRevisionNumber()
+{
+    if (CurrentBoneTransformFrame != GFrameCounter)
+    {
+        PreviousBoneTransformRevisionNumber = CurrentBoneTransformRevisionNumber;
+        CurrentBoneTransformFrame = GFrameCounter;
+    }
+    ...
+    CurrentBoneTransformRevisionNumber = PreviousBoneTransformRevisionNumber + 1;
+}
+```
+A SkeletalMeshComponent keeps track of its pose with a revision number. Each call, the new revision number is calculated with `Previous+1`, However, `Previous` only changes if `CurrentBoneTransformFrame != GFrameCounter`. So if you called the function 16 times in a single frame, all 16 calls will calculate the same number.
+
+The reason why the sprites didn't change is because we called all the poses on a *single tick*. Which makes sense, because apart from my very specific use case, why would you ever need to animate more than one pose per frame?
+
+My first fix involved manually incrementing `GFrameCounter` between captures. And funnily enough, it worked! But neither my Engineering Lead nor I felt comfortable shipping code that would alter an engine-wide tick system.
+
+Back to the drawing board. Now I could have changed the engine code, or maybe derive a class from `USkinnedMeshComponent`, called `USkinnedMeshComponent_SubTick`. Instead, I noticed the revision number is *per-component*, not global. One component can't be posed twice in a frame, but 16 components can each be posed once. So I spawned the same actor 16 times, each with a different pose and called it a day. And behold, the results!
 
 <div class="media-grid">
 <img src="media/WSM_HugFlipbook.png" alt="Flipbook sprite sheet of a resident's hug animation.">
 <img src="media/WSM_ChefFlipbook.png" alt="Flipbook sprite sheet of a resident in a chef outfit animating.">
 </div>
-
-![A resident posing inside a building window](media/WSM_AnimatedWindow.png)
 
 ## Procedurally Generated Buildings
 I was tasked with creating procedural scaffolding when new buildings go under construction.
