@@ -1,7 +1,7 @@
 ---
 layout: post.njk
 title: C++ Ray Tracer
-order: 5
+order: 6
 startDate:
 endDate: 2025-11-01
 skills: [C++, OpenGL, Shaders, Rendering]

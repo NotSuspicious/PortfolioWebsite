@@ -1,7 +1,7 @@
 ---
 layout: post.njk
 title: Smoothed Particle Hydrodynamics
-order: 6
+order: 7
 startDate: 2023-11-20
 endDate: 2024-06-20
 skills: [C++, Python, Shaders, Houdini]
