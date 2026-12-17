@@ -368,6 +368,26 @@ a {
 	margin: 8px 0;
 }
 
+/* A report page shown as an image: full column width, stroked so the white page
+   stays distinct from the white site background, linking to the full report */
+.post-content .report-page {
+	display: block;
+	margin: 8px 0;
+	border: 1px solid var(--ink);
+	transition: border-color 0.15s ease;
+}
+
+.post-content .report-page:hover {
+	border-color: var(--accent);
+}
+
+.post-content .report-page img {
+	display: block;
+	width: 100%;
+	height: auto;
+	margin: 0;
+}
+
 .post-content video {
 	border: 1px solid var(--ink);
 	margin: 8px 0;
