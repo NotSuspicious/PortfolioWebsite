@@ -8,6 +8,8 @@
 	--content: 780px; /* 1440 - 2 * 330 */
 	--font-display: "Roboto Condensed", "Arial Narrow", sans-serif;
 	--font-body: "Roboto", "Helvetica Neue", sans-serif;
+	--font-mono: "Roboto Mono", Consolas, "Courier New", monospace;
+	--code-bg: #f2f2f2;
 }
 
 * {
@@ -315,6 +317,32 @@ a {
 	font-family: var(--font-body);
 	font-weight: 700;
 	color: var(--accent);
+}
+
+/* Code: inline `snippets` and fenced blocks from the markdown */
+.post-content code {
+	font-family: var(--font-mono);
+	font-size: 0.875em;
+	background: var(--code-bg);
+	padding: 0.1em 0.35em;
+	border-radius: 3px;
+	overflow-wrap: anywhere; /* long identifiers wrap instead of running off narrow screens */
+}
+
+.post-content pre {
+	margin: 16px 0;
+	padding: 12px 16px;
+	border: 1px solid var(--ink);
+	background: var(--code-bg);
+	line-height: 1.5;
+	overflow-x: auto; /* long lines scroll inside the block, not the page */
+}
+
+.post-content pre code {
+	font-size: 14px;
+	padding: 0;
+	background: none;
+	border-radius: 0;
 }
 
 .post-content h2 {
