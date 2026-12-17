@@ -1,7 +1,7 @@
 ---
 layout: post.njk
 title: Neural Path-Traced Denoiser
-order: 7
+order: 1
 startDate: 2026-05-30
 endDate: 2026-12-16
 skills: [C++, Unreal Engine 5, Python, Machine Learning]
